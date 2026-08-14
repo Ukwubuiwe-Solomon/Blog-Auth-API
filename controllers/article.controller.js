@@ -1,12 +1,18 @@
 const { validateArticle } = require("../middlewares/validate.js");
 const ArticleModel = require("../models/article.model.js");
+const userModel = require("../models/user.model.js");
 
 // BONUS: Search articles by keyword using $text index
 //URL: GET /articles/search?q=keyword
 
 const postArticle = async (req, res, next) => {
   try {
-    const article = new ArticleModel(req.body);
+    const article = new ArticleModel({
+      title: req.body.title,
+      content: req.body.content,
+      comment: req.body.comment,
+      author: req.user._id,
+    });
     await article.save();
     res.status(201).json(article);
   } catch (error) {
@@ -65,8 +71,18 @@ const getArticleById = async (req, res, next) => {
 
 const updateArticleById = async (req, res, next) => {
   try {
+    const { id } = req.params;
+    const article = await ArticleModel.findById(id);
+    if (!article)
+      return res.status(404).json({ error: "Article post not found" });
+
+    if (article.id !== id) {
+      return res
+        .status(403)
+        .json({ error: "Unauthorized: You can only edit your own posts" });
+    }
     const updatedArticle = await ArticleModel.findByIdAndUpdate(
-      req.params.id,
+      id,
       { ...req.body },
       { new: true, runValidators: true },
     );
@@ -86,9 +102,19 @@ const updateArticleById = async (req, res, next) => {
 
 const deleteArticleById = async (req, res, next) => {
   try {
-    const article = await ArticleModel.findByIdAndDelete(req.params.id);
+    const { id } = req.params;
+    const article = await ArticleModel.findById(id);
+    if (!article)
+      return res.status(404).json({ error: "Article post not found" });
 
-    if (!article) {
+    if (article.id !== id) {
+      return res
+        .status(403)
+        .json({ error: "Unauthorized: You can only delete your own posts" });
+    }
+    const articleDeleted = await ArticleModel.findByIdAndDelete(id);
+
+    if (!articleDeleted) {
       return res.status(404).json({ message: "Article Not Found" });
     }
     return res.status(200).json({ message: "Article Deleted" });

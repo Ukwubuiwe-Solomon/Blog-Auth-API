@@ -3,7 +3,6 @@ const Joi = require("joi");
 const articleValidationSchema = Joi.object({
   title: Joi.string().min(5).max(100).required(),
   content: Joi.string().min(10).max(200).required(),
-  author: Joi.string().optional(),
   comment: Joi.string().min(5).max(20).required(),
 });
 

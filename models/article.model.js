@@ -1,4 +1,4 @@
-const { string } = require("joi");
+const { string, required } = require("joi");
 const mongoose = require("mongoose");
 
 const articleSchema = new mongoose.Schema(
@@ -12,8 +12,9 @@ const articleSchema = new mongoose.Schema(
       required: true,
     },
     author: {
-      type: String,
-      default: "Guest",
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
 
     comment: {

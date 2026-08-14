@@ -5,6 +5,7 @@ const connectDB = require("./database/connectDB.js");
 const logResquest = require("./middlewares/logger.js");
 const errorhandler = require("./middlewares/errorHandler.js");
 const ArticleRoutes = require("./routes/article.route.js");
+const UserRoutes = require("./routes/user.route.js");
 
 const app = express();
 const PORT = process.env.PORT;
@@ -17,6 +18,7 @@ app.use(cors("*"));
 app.use(logResquest);
 
 app.use("/api", ArticleRoutes);
+app.use("/api/auth", UserRoutes);
 
 app.use(errorhandler);
 app.listen(PORT, () => {
